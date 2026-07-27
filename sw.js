@@ -1,10 +1,11 @@
-const CACHE_NAME = 'bvc-tracker-v12';
+const CACHE_NAME = 'bvc-tracker-v13';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=12.0',
-  './app.js?v=12.0',
-  './manifest.json'
+  './styles.css?v=13.0',
+  './app.js?v=13.0',
+  './manifest.json',
+  './logo.png'
 ];
 
 self.addEventListener('install', (e) => {
