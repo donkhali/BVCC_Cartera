@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f0f5f9">
+  <title>BVC Portfolio Tracker</title>
+  <link rel="stylesheet" href="styles.css?v=12.0">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <header class="app-header">
+    <div>
+      <h1>BVC Tracker USD</h1>
+      <small id="bcv-live-badge" class="bcv-status">Cargando BCV...</small>
+    </div>
+    <span class="badge">PWA</span>
+  </header>
+
+  <main class="app-container">
+
+    <!-- Dashboard Principal -->
+    <section class="card dashboard">
+      <h2>Resumen del Portafolio</h2>
+      <div class="metrics-grid">
+        <div class="metric">
+          <span class="label">Valor Actual (Tasa BCV)</span>
+          <span class="value" id="total-value-usd">$0.00</span>
+        </div>
+        <div class="metric">
+          <span class="label">Inversión Histórica</span>
+          <span class="value" id="total-cost-usd">$0.00</span>
+        </div>
+        <div class="metric">
+          <span class="label">Comisiones Pagadas</span>
+          <span class="value loss" id="total-commissions-usd">$0.00</span>
+        </div>
+        <div class="metric">
+          <span class="label">Ganancia / Pérdida Neta</span>
+          <span class="value profit" id="net-pnl-usd">$0.00 (0.00%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desglose por Acción (Tasa BCV) -->
+    <section class="card active-portfolio">
+      <h3>Desglose por Acción (Tasa BCV)</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Cant.</th>
+              <th>Invertido ($)</th>
+              <th>Comis. ($)</th>
+              <th>P. Compra ($)</th>
+              <th>P. BCV ($)</th>
+              <th>Valor Actual ($)</th>
+              <th>G/P Real ($)</th>
+              <th>G/P (%)</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-holdings-list">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Actualización de Cotización (Acción en Bs.) -->
+    <section class="card market-update">
+      <h3>Actualizar Precio de Acción (Bs.)</h3>
+      <form id="market-form" class="form-grid">
+        <div class="form-group">
+          <label for="market-ticker">Ticker</label>
+          <input type="text" id="market-ticker" placeholder="Ej: BNC" uppercase required>
+        </div>
+        <div class="form-group">
+          <label for="market-price-bs">Precio Actual (Bs.)</label>
+          <input type="number" id="market-price-bs" step="0.0001" placeholder="0.00" required>
+        </div>
+        <div class="form-group span-2">
+          <label for="market-rate-bcv">Tasa Oficial BCV (Auto-detectada)</label>
+          <input type="number" id="market-rate-bcv" step="0.01" placeholder="Auto BCV..." readonly>
+        </div>
+        <button type="submit" class="btn btn-secondary span-2">Actualizar Precio Individual</button>
+      </form>
+    </section>
+
+    <!-- Formulario de Registro de Operaciones -->
+    <section class="card trade-entry">
+      <h3>Nueva Operación</h3>
+      <form id="trade-form" class="form-grid">
+        <div class="form-group">
+          <label for="trade-type">Tipo</label>
+          <select id="trade-type" required>
+            <option value="COMPRA">Compra</option>
+            <option value="VENTA">Venta</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="trade-ticker">Ticker</label>
+          <input type="text" id="trade-ticker" placeholder="Ej: BNC" uppercase required>
+        </div>
+        <div class="form-group">
+          <label for="trade-shares">Cantidad</label>
+          <input type="number" id="trade-shares" step="1" placeholder="0" required>
+        </div>
+        <div class="form-group">
+          <label for="trade-price-bs">Precio Ejecución (Bs.)</label>
+          <input type="number" id="trade-price-bs" step="0.0001" placeholder="0.00" required>
+        </div>
+        <div class="form-group">
+          <label for="trade-commission">Comisión (%)</label>
+          <input type="number" id="trade-commission" step="0.01" placeholder="1.0" value="1.0" required>
+        </div>
+        <div class="form-group">
+          <label for="trade-rate-usd">Tasa USD del Día</label>
+          <input type="number" id="trade-rate-usd" step="0.01" placeholder="Auto BCV..." required>
+        </div>
+        <div class="form-group span-2">
+          <label for="trade-date">Fecha</label>
+          <input type="date" id="trade-date" required>
+        </div>
+        <button type="submit" class="btn btn-primary span-2">Guardar Operación</button>
+      </form>
+    </section>
+
+    <!-- Historial de Transacciones -->
+    <section class="card history">
+      <h3>Historial de Operaciones</h3>
+      <div class="table-wrapper">
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Ticker</th>
+              <th>Cant.</th>
+              <th>Bs.</th>
+              <th>Tasa</th>
+              <th>Comis. ($)</th>
+              <th>Total C/Comis. ($)</th>
+            </tr>
+          </thead>
+          <tbody id="history-list">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Opciones de Base de Datos -->
+    <section class="card settings">
+      <h3>Opciones de Base de Datos</h3>
+      <button type="button" id="btn-clear-db" class="btn btn-danger span-2">
+        Limpiar Base de Datos y Empezar de Cero
+      </button>
+    </section>
+
+  </main>
+
+  <script src="app.js?v=12.0"></script>
+</body>
+</html>
