@@ -30,7 +30,7 @@ function initDB() {
   });
 }
 
-// --- CONSULTA BCV AUTOMÁTICA EN SEGUNDO PLANO ---
+// --- CONSULTA BCV AUTOMÁTICA ---
 
 async function fetchBCVRate() {
   try {
@@ -60,14 +60,16 @@ async function fetchBCVRate() {
 
 async function syncBCVAndAutoUpdatePortfolio() {
   const badge = document.getElementById('bcv-live-badge');
-  badge.textContent = 'Buscando BCV...';
+  if (badge) badge.textContent = 'Buscando BCV...';
   
   const rate = await fetchBCVRate();
   
   if (rate) {
     currentAutoBCVRate = rate;
-    badge.textContent = `BCV Oficial: ${rate.toFixed(2)} Bs./$`;
-    badge.style.color = 'var(--success)';
+    if (badge) {
+      badge.textContent = `BCV Oficial: ${rate.toFixed(2)} Bs./$`;
+      badge.style.color = 'var(--success)';
+    }
 
     const marketInput = document.getElementById('market-rate-bcv');
     const tradeInput = document.getElementById('trade-rate-usd');
@@ -77,8 +79,10 @@ async function syncBCVAndAutoUpdatePortfolio() {
 
     await updateAllMarketItemsWithNewRate(rate);
   } else {
-    badge.textContent = 'BCV Offline (Modo Manual)';
-    badge.style.color = 'var(--danger)';
+    if (badge) {
+      badge.textContent = 'BCV Offline (Modo Manual)';
+      badge.style.color = 'var(--danger)';
+    }
   }
 }
 
@@ -128,7 +132,6 @@ function getAllMarketData() {
   });
 }
 
-// Vaciar las tablas de operaciones y precios de mercado
 function clearDatabase() {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(['trades', 'market'], 'readwrite');
@@ -153,8 +156,8 @@ async function renderApp() {
   const historyList = document.getElementById('history-list');
   const portfolioList = document.getElementById('portfolio-holdings-list');
   
-  historyList.innerHTML = '';
-  portfolioList.innerHTML = '';
+  if (historyList) historyList.innerHTML = '';
+  if (portfolioList) portfolioList.innerHTML = '';
 
   let totalHistoricalCostUSD = 0;
   let totalCommissionsUSD = 0;
@@ -172,18 +175,20 @@ async function renderApp() {
 
     totalCommissionsUSD += commissionUSD;
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${trade.date}</td>
-      <td style="color: ${trade.type === 'COMPRA' ? 'var(--success)' : 'var(--danger)'}">${trade.type}</td>
-      <td><strong>${trade.ticker}</strong></td>
-      <td>${trade.shares.toLocaleString()}</td>
-      <td>${trade.priceBs.toFixed(2)}</td>
-      <td>${trade.rateUSD.toFixed(2)}</td>
-      <td style="color: var(--danger); font-weight: 600;">$${commissionUSD.toFixed(2)}</td>
-      <td>$${historicalTradeUSD.toFixed(2)}</td>
-    `;
-    historyList.appendChild(tr);
+    if (historyList) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${trade.date}</td>
+        <td style="color: ${trade.type === 'COMPRA' ? 'var(--success)' : 'var(--danger)'}">${trade.type}</td>
+        <td><strong>${trade.ticker}</strong></td>
+        <td>${trade.shares.toLocaleString()}</td>
+        <td>${trade.priceBs.toFixed(2)}</td>
+        <td>${trade.rateUSD.toFixed(2)}</td>
+        <td style="color: var(--danger); font-weight: 600;">$${commissionUSD.toFixed(2)}</td>
+        <td>$${historicalTradeUSD.toFixed(2)}</td>
+      `;
+      historyList.appendChild(tr);
+    }
 
     if (!portfolioHoldings[trade.ticker]) {
       portfolioHoldings[trade.ticker] = { 
@@ -235,33 +240,41 @@ async function renderApp() {
       const stockPnLClass = stockPnLUSD >= 0 ? 'color: var(--success)' : 'color: var(--danger)';
       const sign = stockPnLUSD >= 0 ? '+' : '';
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${ticker}</strong></td>
-        <td>${holding.shares.toLocaleString()}</td>
-        <td>$${holding.costUSD.toFixed(2)}</td>
-        <td style="color: var(--danger); font-weight: 600;">$${holding.commissionsUSD.toFixed(2)}</td>
-        <td>$${avgPurchasePriceUSD.toFixed(4)}</td>
-        <td>$${currentPriceBCV_USD.toFixed(4)}</td>
-        <td>$${totalStockValueUSD.toFixed(2)}</td>
-        <td style="${stockPnLClass}">${sign}$${stockPnLUSD.toFixed(2)}</td>
-        <td style="${stockPnLClass}">${sign}${stockPnLPercent.toFixed(2)}%</td>
-      `;
-      portfolioList.appendChild(tr);
+      if (portfolioList) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${ticker}</strong></td>
+          <td>${holding.shares.toLocaleString()}</td>
+          <td>$${holding.costUSD.toFixed(2)}</td>
+          <td style="color: var(--danger); font-weight: 600;">$${holding.commissionsUSD.toFixed(2)}</td>
+          <td>$${avgPurchasePriceUSD.toFixed(4)}</td>
+          <td>$${currentPriceBCV_USD.toFixed(4)}</td>
+          <td>$${totalStockValueUSD.toFixed(2)}</td>
+          <td style="${stockPnLClass}">${sign}$${stockPnLUSD.toFixed(2)}</td>
+          <td style="${stockPnLClass}">${sign}${stockPnLPercent.toFixed(2)}%</td>
+        `;
+        portfolioList.appendChild(tr);
+      }
     }
   });
 
   const netPnLUSD = currentValueUSD - totalHistoricalCostUSD;
   const netPnLPercent = totalHistoricalCostUSD > 0 ? (netPnLUSD / totalHistoricalCostUSD) * 100 : 0;
 
-  document.getElementById('total-value-usd').textContent = `$${currentValueUSD.toFixed(2)}`;
-  document.getElementById('total-cost-usd').textContent = `$${totalHistoricalCostUSD.toFixed(2)}`;
-  document.getElementById('total-commissions-usd').textContent = `$${totalCommissionsUSD.toFixed(2)}`;
+  const totalValEl = document.getElementById('total-value-usd');
+  const totalCostEl = document.getElementById('total-cost-usd');
+  const totalCommEl = document.getElementById('total-commissions-usd');
+  
+  if (totalValEl) totalValEl.textContent = `$${currentValueUSD.toFixed(2)}`;
+  if (totalCostEl) totalCostEl.textContent = `$${totalHistoricalCostUSD.toFixed(2)}`;
+  if (totalCommEl) totalCommEl.textContent = `$${totalCommissionsUSD.toFixed(2)}`;
   
   const pnlElement = document.getElementById('net-pnl-usd');
-  const globalSign = netPnLUSD >= 0 ? '+' : '';
-  pnlElement.textContent = `${globalSign}$${netPnLUSD.toFixed(2)} (${globalSign}${netPnLPercent.toFixed(2)}%)`;
-  pnlElement.className = netPnLUSD >= 0 ? 'value profit' : 'value loss';
+  if (pnlElement) {
+    const globalSign = netPnLUSD >= 0 ? '+' : '';
+    pnlElement.textContent = `${globalSign}$${netPnLUSD.toFixed(2)} (${globalSign}${netPnLPercent.toFixed(2)}%)`;
+    pnlElement.className = netPnLUSD >= 0 ? 'value profit' : 'value loss';
+  }
 }
 
 // --- EVENTOS E INICIALIZACIÓN ---
@@ -269,12 +282,12 @@ async function renderApp() {
 document.addEventListener('DOMContentLoaded', async () => {
   await initDB();
 
-  document.getElementById('trade-date').value = new Date().toISOString().split('T')[0];
+  const tradeDateEl = document.getElementById('trade-date');
+  if (tradeDateEl) tradeDateEl.value = new Date().toISOString().split('T')[0];
 
   await syncBCVAndAutoUpdatePortfolio();
   await renderApp();
 
-  // Listener para Limpiar la Base de Datos
   const clearDbBtn = document.getElementById('btn-clear-db');
   if (clearDbBtn) {
     clearDbBtn.addEventListener('click', async () => {
@@ -282,52 +295,58 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (confirmReset) {
         await clearDatabase();
         await renderApp();
-        alert("Base de datos borrada con éxito. El portafolio está en cero.");
+        alert("Base de datos borrada con éxito.");
       }
     });
   }
 
-  document.getElementById('trade-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  const tradeForm = document.getElementById('trade-form');
+  if (tradeForm) {
+    tradeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    const trade = {
-      type: document.getElementById('trade-type').value,
-      ticker: document.getElementById('trade-ticker').value.trim().toUpperCase(),
-      shares: parseInt(document.getElementById('trade-shares').value, 10),
-      priceBs: parseFloat(document.getElementById('trade-price-bs').value),
-      commissionPercent: parseFloat(document.getElementById('trade-commission').value) || 0,
-      rateUSD: parseFloat(document.getElementById('trade-rate-usd').value),
-      date: document.getElementById('trade-date').value
-    };
+      const trade = {
+        type: document.getElementById('trade-type').value,
+        ticker: document.getElementById('trade-ticker').value.trim().toUpperCase(),
+        shares: parseInt(document.getElementById('trade-shares').value, 10),
+        priceBs: parseFloat(document.getElementById('trade-price-bs').value),
+        commissionPercent: parseFloat(document.getElementById('trade-commission').value) || 0,
+        rateUSD: parseFloat(document.getElementById('trade-rate-usd').value),
+        date: document.getElementById('trade-date').value
+      };
 
-    await addTrade(trade);
-    e.target.reset();
-    document.getElementById('trade-commission').value = '1.0';
-    document.getElementById('trade-date').value = new Date().toISOString().split('T')[0];
-    if (currentAutoBCVRate) document.getElementById('trade-rate-usd').value = currentAutoBCVRate.toFixed(2);
-    await renderApp();
-  });
+      await addTrade(trade);
+      e.target.reset();
+      document.getElementById('trade-commission').value = '1.0';
+      document.getElementById('trade-date').value = new Date().toISOString().split('T')[0];
+      if (currentAutoBCVRate) document.getElementById('trade-rate-usd').value = currentAutoBCVRate.toFixed(2);
+      await renderApp();
+    });
+  }
 
-  document.getElementById('market-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  const marketForm = document.getElementById('market-form');
+  if (marketForm) {
+    marketForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    const marketItem = {
-      ticker: document.getElementById('market-ticker').value.trim().toUpperCase(),
-      priceBs: parseFloat(document.getElementById('market-price-bs').value),
-      rateBCV: parseFloat(document.getElementById('market-rate-bcv').value) || currentAutoBCVRate
-    };
+      const marketItem = {
+        ticker: document.getElementById('market-ticker').value.trim().toUpperCase(),
+        priceBs: parseFloat(document.getElementById('market-price-bs').value),
+        rateBCV: parseFloat(document.getElementById('market-rate-bcv').value) || currentAutoBCVRate
+      };
 
-    await updateMarketData(marketItem);
-    e.target.reset();
-    if (currentAutoBCVRate) document.getElementById('market-rate-bcv').value = currentAutoBCVRate.toFixed(2);
-    await renderApp();
-    alert(`Precio actualizado para ${marketItem.ticker}`);
-  });
+      await updateMarketData(marketItem);
+      e.target.reset();
+      if (currentAutoBCVRate) document.getElementById('market-rate-bcv').value = currentAutoBCVRate.toFixed(2);
+      await renderApp();
+      alert(`Precio actualizado para ${marketItem.ticker}`);
+    });
+  }
 });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
+    navigator.serviceWorker.register('sw.js')
       .then(reg => console.log('Service Worker activo:', reg.scope))
       .catch(err => console.error('Error Service Worker:', err));
   });

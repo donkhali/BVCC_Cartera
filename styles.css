@@ -1,15 +1,14 @@
 :root {
-  /* Paleta Invertida (Tema Claro / Light Theme) */
-  --bg-color: #f0f5f9;         /* Fondo general claro */
-  --card-bg: #ffffff;          /* Fondo de tarjetas blanco puro */
-  --text-primary: #10244b;     /* Azul marino oscuro para títulos y cifras clave */
-  --text-body: #33425b;        /* Gris azulado para texto general */
-  --text-secondary: #64748b;   /* Gris medio para etiquetas */
-  --border-color: #cbd5e1;     /* Líneas y bordes limpios */
-  --accent-blue: #10244b;      /* Azul principal de contraste */
+  /* Paleta Tema Claro */
+  --bg-color: #f0f5f9;         /* Fondo claro */
+  --card-bg: #ffffff;          /* Tarjetas blanco puro */
+  --text-primary: #10244b;     /* Azul marino oscuro para títulos/cifras */
+  --text-body: #33425b;        /* Gris azulado texto general */
+  --text-secondary: #64748b;   /* Gris etiquetas */
+  --border-color: #cbd5e1;     /* Bordes limpios */
+  --accent-blue: #10244b;      /* Azul cobalto contraste */
   --accent-red: #f33535;       /* Rojo acento */
   
-  /* Indicadores Financieros */
   --success: #16a34a;
   --danger: #f33535;
   --radius: 12px;
@@ -209,7 +208,6 @@ input[uppercase] {
   color: #ffffff;
 }
 
-/* Tablas Responsivas */
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
